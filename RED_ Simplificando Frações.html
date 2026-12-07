@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RED: Simplificando Frações</title>
+<style>
+:root{--bg:#f4f7fc;--card:#fff;--tx:#14213d;--mut:#44506b;--pri:#1d4ed8;--prit:#fff;--ok:#0f6b2f;--okb:#e3f6e9;--er:#a31616;--erb:#fde8e8;--wa:#7a4a00;--wab:#fff3d6;--bd:#9aa7c0;--fs:18px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--card:#18233a;--tx:#f1f5fd;--mut:#b6c2dc;--pri:#8fb4ff;--prit:#0b1530;--ok:#7be0a0;--okb:#12301f;--er:#ff9a9a;--erb:#3a1717;--wa:#ffd27a;--wab:#3a2e10;--bd:#6b7c9f}}
+:root[data-theme="dark"]{--bg:#0e1626;--card:#18233a;--tx:#f1f5fd;--mut:#b6c2dc;--pri:#8fb4ff;--prit:#0b1530;--ok:#7be0a0;--okb:#12301f;--er:#ff9a9a;--erb:#3a1717;--wa:#ffd27a;--wab:#3a2e10;--bd:#6b7c9f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:var(--fs)/1.45 system-ui,"Segoe UI",Arial,sans-serif}
+body.big{--fs:22px}
+#app{height:100%;display:flex;flex-direction:column;max-width:760px;margin:0 auto}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;flex-wrap:wrap}
+.brand{font-weight:800;margin-right:auto}
+main{flex:1;overflow-y:auto;padding:6px 14px 14px}
+footer{padding:10px 14px;background:var(--bg);border-top:2px solid var(--bd)}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:16px;padding:14px;text-align:center}
+button{font:inherit;font-weight:700;min-height:54px;min-width:54px;padding:0 18px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.p{background:var(--pri);color:var(--prit);border-color:var(--pri);font-size:1.1em}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible{outline:4px solid #f5a300;outline-offset:2px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+h1{font-size:1.6em;margin:.2em 0}
+.chip{border-radius:999px;padding:4px 14px;font-weight:700;border:2px solid}
+.cok{color:var(--ok);background:var(--okb);border-color:var(--ok)}.cer{color:var(--er);background:var(--erb);border-color:var(--er)}
+.bar{height:12px;border-radius:6px;background:var(--card);border:2px solid var(--bd);overflow:hidden;flex:1;min-width:80px}
+.bar i{display:block;height:100%;background:var(--pri);transition:width .3s}
+.fr{display:inline-flex;flex-direction:column;align-items:center;font-weight:800;line-height:1.1}
+.fr .l{width:100%;border-top:5px solid currentColor;margin:6px 0}
+.big-fr{font-size:3.2em}.sm-fr{font-size:1.8em}
+.ans{display:inline-flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px}
+.ans label{font-size:.85em;color:var(--mut);font-weight:700}
+.ans input{width:150px;height:60px;font:800 1.9em system-ui;text-align:center;border:3px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+.ans input.bad{border-color:var(--er);background:var(--erb)}
+.ans .l{width:150px;border-top:5px solid var(--tx);margin:4px 0}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;border:2px solid;text-align:left;font-weight:600}
+.fb.ok{color:var(--ok);background:var(--okb);border-color:var(--ok)}
+.fb.er{color:var(--er);background:var(--erb);border-color:var(--er)}
+.fb.wa{color:var(--wa);background:var(--wab);border-color:var(--wa)}
+.hint{margin-top:8px;color:var(--mut);font-weight:600}
+.sup{margin:0 0 6px;text-align:center;color:var(--mut);font-size:.9em;min-height:1.3em}
+.lv{display:flex;gap:8px;margin:10px 0}.lv button[aria-pressed=true]{background:var(--pri);color:var(--prit);border-color:var(--pri)}
+.big-n{font-size:2.4em;font-weight:800}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#modal.on{display:flex}
+#modal .card{max-width:420px}
+.rs{text-align:left;margin:10px 0 0;padding-left:20px}
+@media print{footer,header,button{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <span class="brand">RED · Frações</span>
+ <button id="bBig" aria-pressed="false" title="Aumentar letras">A+ Letras maiores</button>
+</header>
+<main id="main" aria-live="polite"></main>
+<footer id="foot"></footer>
+</div>
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt">
+ <div class="card">
+  <h2 id="mt" style="margin-top:0">Sair da atividade?</h2>
+  <p>Seu progresso será perdido.</p>
+  <div class="row"><button class="p" id="mCont">Continuar atividade</button><button id="mSair">Sair</button></div>
+ </div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const main=$('#main'),foot=$('#foot');
+const LV={facil:{n:'Fácil',d:[2,5],k:[2,3]},medio:{n:'Médio',d:[3,8],k:[2,5]},dificil:{n:'Difícil',d:[5,12],k:[3,8]}};
+const N=8;
+let S={level:'facil',qs:[],i:0,ok:0,er:0,tries:0,state:'ask',hint:false,missed:[]};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function frac(n,d,c){return `<span class="fr ${c}"><span>${n}</span><span class="l"></span><span>${d}</span></span>`}
+function mk(l){const L=LV[l],qs=[],seen={};
+ while(qs.length<N){const d=rnd(...L.d),n=rnd(1,d-1),g=gcd(n,d);if(g!==1)continue;
+  const k=rnd(...L.k),a=n*k,b=d*k;if(b>100||seen[a+'/'+b])continue;seen[a+'/'+b]=1;qs.push({a,b,n,d,k})}
+ return qs}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function start(){S={...S,qs:mk(S.level),i:0,ok:0,er:0,tries:0,state:'ask',hint:false,missed:[]};ex()}
+function home(){
+ foot.innerHTML='<button class="p" id="go" style="width:100%">Começar</button>';
+ main.innerHTML=`<div class="card"><h1>Simplificando Frações</h1>
+ <p>Deixe cada fração com os menores números possíveis.</p>
+ ${frac(4,8,'sm-fr')} <span style="font-size:1.8em;font-weight:800">→</span> ${frac(1,2,'sm-fr')}
+ <p>Dividimos o de cima e o de baixo por 4.</p>
+ <button id="ou">🔊 Ouvir</button>
+ <p style="margin-bottom:0;font-weight:700">Escolha o nível:</p>
+ <div class="lv" role="group" aria-label="Nível">${Object.keys(LV).map(k=>`<button style="flex:1" data-l="${k}" aria-pressed="${k===S.level}">${LV[k].n}</button>`).join('')}</div>
+ <p style="color:var(--mut);margin:0">${N} questões sorteadas · funciona sem Internet</p></div>`;
+ $('#go').onclick=start;
+ $('#ou').onclick=()=>say('Simplificando frações. Deixe cada fração com os menores números possíveis. Por exemplo, quatro oitavos viram um meio, porque dividimos o de cima e o de baixo por quatro.');
+ main.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.level=b.dataset.l;home()});
+}
+function ex(){
+ const q=S.qs[S.i],pct=(S.i+(S.state==='done'?1:0))/N*100;
+ main.innerHTML=`<div class="row" style="align-items:center;margin-bottom:8px;flex:none">
+  <button id="back" style="flex:none">← Início</button>
+  <span style="flex:none;font-weight:700">Questão ${S.i+1} de ${N}</span>
+  <span class="bar" aria-hidden="true"><i style="width:${pct}%"></i></span></div>
+  <div class="row" style="margin-bottom:8px"><span class="chip cok" style="text-align:center">✔ Acertos: ${S.ok}</span><span class="chip cer" style="text-align:center">✖ Erros: ${S.er}</span></div>
+  <div class="card"><div>Simplifique:</div>${frac(q.a,q.b,'big-fr')}
+  <div style="margin:6px 0 0">Resposta:</div>
+  <div class="ans"><label for="nu">Numerador</label><input id="nu" inputmode="numeric" maxlength="3" autocomplete="off" ${S.state==='done'?'disabled':''}><span class="l"></span><input id="de" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Denominador" ${S.state==='done'?'disabled':''}><label for="de">Denominador</label></div>
+  <div id="fb"></div><div id="hint" class="hint"></div></div>`;
+ foot.innerHTML=`<p class="sup" id="sup"></p><div class="row"><button id="bh" ${S.state==='done'?'disabled':''}>💡 Dica</button><button class="p" id="bv" style="flex:2"></button></div>`;
+ const nu=$('#nu'),de=$('#de'),bv=$('#bv');
+ const upd=()=>{if(S.state==='done'){bv.textContent=S.i===N-1?'Ver resultado':'Próxima →';bv.disabled=false;$('#sup').textContent='';return}
+  bv.textContent='Verificar';const ok=nu.value&&de.value;bv.disabled=!ok;$('#sup').textContent=ok?'':'Preencha os dois campos'};
+ [nu,de].forEach(e=>e.oninput=()=>{e.value=e.value.replace(/\D/g,'');e.classList.remove('bad');upd()});
+ nu.onkeydown=e=>{if(e.key==='Enter'&&nu.value)de.focus()};
+ de.onkeydown=e=>{if(e.key==='Enter'&&!bv.disabled)bv.click()};
+ $('#back').onclick=()=>$('#modal').classList.add('on');
+ $('#bh').onclick=()=>{S.hint=true;$('#hint').textContent='💡 Dica: tente dividir o de cima e o de baixo por '+gcd(q.a,q.b)+'.'};
+ bv.onclick=()=>S.state==='done'?next():check(nu,de,q);
+ if(S.hint&&S.state!=='done')$('#bh').click();
+ if(S.state==='done')bv.focus();else nu.focus();
+ upd();
+}
+function fb(c,t){$('#fb').innerHTML=`<div class="fb ${c}" role="status">${t}</div>`}
+function check(nu,de,q){
+ const n=+nu.value,d=+de.value;
+ if(n===q.n&&d===q.d){S.ok++;S.state='done';ex();nuFill(q);fb('ok','✔ Acertou! '+q.a+'/'+q.b+' = '+q.n+'/'+q.d+'.');return}
+ if(d>0&&n*q.b===d*q.a){fb('wa','⚠ Quase! O valor está certo, mas ainda dá para simplificar. Tente de novo.');return}
+ S.er++;S.tries++;
+ $('.chip.cer').textContent='✖ Erros: '+S.er;
+ if(S.tries>=2){S.state='done';S.missed.push(q.a+'/'+q.b);ex();nuFill(q);
+  fb('er','✖ Não foi dessa vez. A resposta é '+q.n+'/'+q.d+': dividimos '+q.a+' e '+q.b+' por '+q.k+'.');return}
+ const bn=n!==q.n,bd=d!==q.d;
+ if(bn)nu.classList.add('bad');if(bd)de.classList.add('bad');
+ fb('er','✖ Ainda não. Confira '+(bn&&bd?'o numerador e o denominador':bn?'o numerador (o número de cima)':'o denominador (o número de baixo)')+'. Tente de novo ou peça uma dica.');
+}
+function nuFill(q){$('#nu').value=q.n;$('#de').value=q.d}
+function next(){S.i++;S.tries=0;S.hint=false;S.state='ask';S.i>=N?result():ex()}
+function result(){
+ const miss=S.missed.length?S.missed.join(', '):'nenhuma';
+ const txt=`RED – Resumo (nível ${LV[S.level].n}): ${S.ok} acertos, ${S.er} erros em ${N} questões. Frações com dificuldade: ${miss}.`;
+ foot.innerHTML='<div class="row"><button id="hm">← Início</button><button class="p" id="again" style="flex:2">Jogar de novo</button></div>';
+ main.innerHTML=`<div class="card"><h1>Atividade completa! 🎉</h1>
+ <div class="row"><div class="chip cok"><div class="big-n">${S.ok}</div>Acertos</div><div class="chip cer"><div class="big-n">${S.er}</div>Erros</div></div>
+ <p>${S.ok>=6?'Muito bem! Você está dominando as frações.':'Continue praticando, você está aprendendo!'}</p>
+ <div class="card" style="text-align:left"><b>Resumo para o professor</b>
+ <ul class="rs"><li>Nível: ${LV[S.level].n}</li><li>Questões: ${N}</li><li>Frações com dificuldade: ${miss}</li></ul>
+ <button id="cp" style="margin-top:10px;width:100%">📋 Copiar resumo</button><div id="cpm" class="sup"></div></div></div>`;
+ $('#hm').onclick=home;$('#again').onclick=start;
+ $('#cp').onclick=async()=>{let m='Resumo copiado!';try{await navigator.clipboard.writeText(txt)}catch(e){m='Não foi possível copiar. Anote: '+txt}$('#cpm').textContent=m};
+}
+$('#mCont').onclick=()=>$('#modal').classList.remove('on');
+$('#mSair').onclick=()=>{$('#modal').classList.remove('on');home()};
+$('#bBig').onclick=()=>{const b=document.body.classList.toggle('big');$('#bBig').setAttribute('aria-pressed',b);try{localStorage.setItem('red-big',b?'1':'0')}catch(e){}};
+try{if(localStorage.getItem('red-big')==='1'){document.body.classList.add('big');$('#bBig').setAttribute('aria-pressed','true')}}catch(e){}
+home();
+</script>
+</body>
+</html>
